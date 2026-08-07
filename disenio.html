@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Figuras en un Cilindro - Visor WebAR</title>
+  
+  <!-- Carga del componente <model-viewer> de Google -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+  
+  <!-- Google Fonts para una tipografía moderna -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow-x: hidden;
+    }
+
+    header {
+      width: 100%;
+      padding: 2rem 1rem 1rem 1rem;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      color: #94a3b8;
+      font-weight: 300;
+    }
+
+    .viewer-container {
+      position: relative;
+      width: 90%;
+      max-width: 1000px;
+      height: 65vh;
+      margin: 1.5rem auto;
+      background: rgba(30, 41, 59, 0.5);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      overflow: hidden;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+    }
+
+    /* Botón flotante de Realidad Aumentada */
+    .ar-button {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 50px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+    }
+
+    .ar-button:hover {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.6);
+    }
+
+    .ar-button svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .controls-hint {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(8px);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+
+    footer {
+      width: 100%;
+      padding: 1.2rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #64748b;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .progress-bar {
+      display: block;
+      width: 33%;
+      height: 4px;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 2px;
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-bar.update {
+      background-color: #38bdf8;
+      transition: width 0.2s ease;
+    }
+
+    .hide {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .viewer-container {
+        width: 95%;
+        height: 70vh;
+        border-radius: 16px;
+      }
+      .ar-button {
+        font-size: 0.9rem;
+        padding: 12px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Figuras en un cilindro</h1>
+    <p>Visualizador interactivo 3D y Realidad Aumentada</p>
+  </header>
+
+  <main class="viewer-container">
+    <div class="controls-hint">Rotar / Zoom: Clic o Táctil</div>
+
+    <model-viewer 
+      id="3d-viewer"
+      src="diseño1.glb" 
+      alt="Modelo 3D - Figuras en un cilindro" 
+      ar 
+      ar-modes="webxr scene-viewer quick-look" 
+      camera-controls 
+      auto-rotate 
+      rotation-per-second="30deg"
+      shadow-intensity="1.2"
+      shadow-softness="0.8"
+      exposure="1.0"
+      environment-image="neutral">
+
+      <button slot="ar-button" class="ar-button">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <path d="M3 4c0-1.1.9-2 2-2h4v2H5v4H3V4zm14-2h4c1.1 0 2 .9 2 2v4h-2V4h-4V2zM3 16h2v4h4v2H5c-1.1 0-2-.9-2-2v-4zm18 0v4c0 1.1-.9 2-2 2h-4v-2h4v-4h2zM12 6l-6 3.5v7L12 20l6-3.5v-7L12 6zm0 2.3l3.8 2.2-3.8 2.2-3.8-2.2L12 8.3z"/>
+        </svg>
+        Ver en Realidad Aumentada
+      </button>
+
+      <div class="progress-bar" slot="progress-bar">
+        <div class="update" id="update-bar"></div>
+      </div>
+
+    </model-viewer>
+  </main>
+
+  <footer>
+    <p>Interactúa con el modelo 3D con el ratón o tus dedos. Pulsa el botón de RA en tu celular para verlo en tu entorno.</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const modelViewer = document.querySelector('#3d-viewer');
+      const progressBar = document.querySelector('.progress-bar');
+      const updateBar = document.querySelector('#update-bar');
+
+      modelViewer.addEventListener('progress', (event) => {
+        const { totalProgress } = event.detail;
+        updateBar.style.width = `${totalProgress * 100}%`;
+        if (totalProgress === 1) {
+          progressBar.classList.add('hide');
+        } else {
+          progressBar.classList.remove('hide');
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
